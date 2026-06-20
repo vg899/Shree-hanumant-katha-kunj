@@ -1,0 +1,26 @@
+@import url('https://fonts.googleapis.com/css2?family=Karma:wght@300;400;500;600;700&family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --color-saffron-50: #fff9f0;
+  --color-saffron-100: #ffecd6;
+  --color-saffron-200: #ffd3ad;
+  --color-saffron-300: #ffb17a;
+  --color-saffron-400: #ff853d;
+  --color-saffron-500: #ff6a0d;
+  --color-saffron-600: #f05400;
+  --color-saffron-700: #c73e02;
+  --color-saffron-800: #9e320a;
+  --color-saffron-900: #7f2b0d;
+  --color-saffron-950: #451304;
+
+  --color-gold-400: #FFD700;
+  --color-gold-500: #D4AF37;
+  
+  --font-sans: 'Inter', system-ui, sans-serif;
+  --font-serif: 'Karma', Georgia, serif;
+}
+
+body {
+  @apply bg-saffron-50 text-slate-800 font-sans antialiased selection:bg-saffron-200;
+}
