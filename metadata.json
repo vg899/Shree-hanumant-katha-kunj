@@ -2,5 +2,5 @@
   "name": "Shree Hanumant Katha Kunj",
   "description": "Ayodhya Ji | Shree Ram Vilash Maharaj Ji - Spiritual Web Application",
   "requestFramePermissions": [],
-  "majorCapabilities": []
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }

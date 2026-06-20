@@ -3,7 +3,7 @@ import { Outlet } from 'react-router-dom';
 import { BottomNav } from './BottomNav';
 import { Toaster } from 'react-hot-toast';
 import { doc, onSnapshot } from 'firebase/firestore';
-import { db } from '../../lib/firebase';
+import { db, handleFirestoreError, OperationType } from '../../lib/firebase';
 import { useStore } from '../../store/useStore';
 import { LanguageToggle } from '../LanguageToggle';
 import { translations } from '../../lib/translations';
@@ -24,6 +24,7 @@ export function Layout() {
       }
     }, (error) => {
       console.error("Settings listener error:", error);
+      handleFirestoreError(error, OperationType.GET, 'settings/general');
     });
     return () => unsub();
   }, []);

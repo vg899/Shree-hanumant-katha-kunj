@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { doc, setDoc } from 'firebase/firestore';
-import { db } from '../lib/firebase';
+import { signInAnonymously } from 'firebase/auth';
+import { db, auth, handleFirestoreError, OperationType } from '../lib/firebase';
 import { useStore } from '../store/useStore';
 import { LanguageToggle } from '../components/LanguageToggle';
 import { translations } from '../lib/translations';
@@ -24,7 +25,14 @@ export function GuestLogin() {
 
     setIsLoading(true);
     try {
-      const generatedId = `guest_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
+      let generatedId;
+      try {
+        const authCredential = await signInAnonymously(auth);
+        generatedId = authCredential.user.uid;
+      } catch (authErr) {
+        console.warn("Firebase Anonymous Auth failed or disabled. Falling back to generated guest ID:", authErr);
+        generatedId = `guest_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
+      }
       
       const guestUser = {
         id: generatedId,
@@ -35,7 +43,11 @@ export function GuestLogin() {
       };
 
       // Store in Firebase
-      await setDoc(doc(db, 'users', generatedId), guestUser);
+      try {
+        await setDoc(doc(db, 'users', generatedId), guestUser);
+      } catch (err: any) {
+        handleFirestoreError(err, OperationType.CREATE, `users/${generatedId}`);
+      }
 
       // Store in Zustand
       setUser({

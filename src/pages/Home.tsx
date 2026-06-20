@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useStore } from '../store/useStore';
 import { collection, query, orderBy, onSnapshot } from 'firebase/firestore';
-import { db } from '../lib/firebase';
+import { db, handleFirestoreError, OperationType } from '../lib/firebase';
 import { motion } from 'motion/react';
 import { Bell, Volume2, VolumeX } from 'lucide-react';
 import { translations } from '../lib/translations';
@@ -32,6 +32,7 @@ export function Home() {
       setNotices(parsed);
     }, (error) => {
       console.error("Notices listener error:", error);
+      handleFirestoreError(error, OperationType.LIST, 'notices');
     });
     return () => unsub();
   }, []);

@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useStore } from '../store/useStore';
 import { Navigate } from 'react-router-dom';
 import { collection, query, onSnapshot, doc, updateDoc, deleteDoc, setDoc, addDoc, orderBy } from 'firebase/firestore';
-import { db } from '../lib/firebase';
+import { db, handleFirestoreError, OperationType } from '../lib/firebase';
 import toast from 'react-hot-toast';
 import { Settings, Users, CheckCircle, XCircle, Trash2 } from 'lucide-react';
 
@@ -34,21 +34,30 @@ export function AdminDashboard() {
       let t = 0;
       snap.forEach(d => { t += (d.data().totalJaap || 0) });
       setTotalJaapAll(t);
-    }, (error) => console.error("Admin users error:", error));
+    }, (error) => {
+      console.error("Admin users error:", error);
+      handleFirestoreError(error, OperationType.LIST, 'users');
+    });
 
     // Bookings
     const unsubBookings = onSnapshot(query(collection(db, 'bookings'), orderBy('createdAt', 'desc')), (snap) => {
       const b: any[] = [];
       snap.forEach(doc => b.push({ id: doc.id, ...doc.data() }));
       setBookings(b);
-    }, (error) => console.error("Admin bookings error:", error));
+    }, (error) => {
+      console.error("Admin bookings error:", error);
+      handleFirestoreError(error, OperationType.LIST, 'bookings');
+    });
 
     // Notices
     const unsubNotices = onSnapshot(query(collection(db, 'notices'), orderBy('date', 'desc')), (snap) => {
       const n: any[] = [];
       snap.forEach(doc => n.push({ id: doc.id, ...doc.data() }));
       setNotices(n);
-    }, (error) => console.error("Admin notices error:", error));
+    }, (error) => {
+      console.error("Admin notices error:", error);
+      handleFirestoreError(error, OperationType.LIST, 'notices');
+    });
 
     // Settings
     const unsubSettings = onSnapshot(doc(db, 'settings', 'general'), (docSnap) => {
@@ -58,7 +67,10 @@ export function AdminDashboard() {
         setYtLink(d.youtubeLink || '');
         setQrUrl(d.donationQrUrl || '');
       }
-    }, (error) => console.error("Admin settings error:", error));
+    }, (error) => {
+      console.error("Admin settings error:", error);
+      handleFirestoreError(error, OperationType.GET, 'settings/general');
+    });
 
     return () => {
       unsubUsers(); unsubBookings(); unsubNotices(); unsubSettings();

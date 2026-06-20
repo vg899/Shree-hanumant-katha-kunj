@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useStore } from '../store/useStore';
 import { addDoc, collection, query, where, onSnapshot } from 'firebase/firestore';
-import { db } from '../lib/firebase';
+import { db, handleFirestoreError, OperationType } from '../lib/firebase';
 import { translations } from '../lib/translations';
 import toast from 'react-hot-toast';
 import { CalendarDays, Users, Phone, BedDouble } from 'lucide-react';
@@ -33,6 +33,7 @@ export function Booking() {
       setMyBookings(data);
     }, (error) => {
       console.error("Bookings listener error:", error);
+      handleFirestoreError(error, OperationType.LIST, 'bookings');
     });
     return () => unsub();
   }, [user]);
@@ -51,11 +52,8 @@ export function Booking() {
       toast.success(t.bookingSuccess);
       setForm(prev => ({ ...prev, phone: '', date: '', people: 1, roomType: 'Standard' }));
     } catch (err: any) {
-      if (err?.code === 'permission-denied') {
-        toast.error('Permission denied: Update Firestore rules.');
-      } else {
-        toast.error('Failed to book room.');
-      }
+      console.error("Booking submission error:", err);
+      handleFirestoreError(err, OperationType.CREATE, 'bookings');
     } finally {
       setIsSubmitting(false);
     }

@@ -1,5 +1,7 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import React from 'react';
+import React, { useEffect } from 'react';
+import { signInAnonymously, onAuthStateChanged } from 'firebase/auth';
+import { auth } from './lib/firebase';
 import { Layout } from './components/layout/Layout';
 import { GuestLogin } from './pages/GuestLogin';
 import { Home } from './pages/Home';
@@ -18,6 +20,24 @@ function RequireAuth({ children }: { children: React.ReactNode }) {
 }
 
 export default function App() {
+  const user = useStore((state) => state.user);
+
+  useEffect(() => {
+    if (user && user.role === 'guest') {
+      const unsub = onAuthStateChanged(auth, async (firebaseUser) => {
+        if (!firebaseUser) {
+          try {
+            await signInAnonymously(auth);
+            console.log("Re-authenticated guest user anonymously");
+          } catch (err) {
+            console.warn("Failed to re-authenticate guest user anonymously:", err);
+          }
+        }
+      });
+      return () => unsub();
+    }
+  }, [user]);
+
   return (
     <BrowserRouter>
       <Routes>
